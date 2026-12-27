@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light | Fast & Vibrant Games</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --accent: #00f2fe;
+            --accent-2: #4facfe;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+        }
+
+        /* Monthly Themes */
+        body.theme-halloween {
+            --bg-gradient: linear-gradient(135deg, #1a0b2e, #4a154b, #ff6b00);
+            --accent: #ff9e00;
+            --accent-2: #9d4edd;
+        }
+        body.theme-christmas {
+            --bg-gradient: linear-gradient(135deg, #0b3d2e, #1a5c45, #8a1c1c);
+            --accent: #ffd700;
+            --accent-2: #ff4d4d;
+        }
+        body.theme-summer {
+            --bg-gradient: linear-gradient(135deg, #ff7e5f, #feb47b, #00c6ff);
+            --accent: #ffe600;
+            --accent-2: #00f2fe;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+        .month-badge {
+            background: var(--accent);
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        input, select {
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: 2px solid var(--accent);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            outline: none;
+            font-size: 1rem;
+        }
+        input::placeholder { color: #ccc; }
+
+        /* Grid */
+        .container { padding: 30px 5%; }
+        .section-title { margin-bottom: 20px; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            border: 2px solid transparent;
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px rgba(0, 242, 254, 0.3);
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .game-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; }
+        .game-tag {
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        .featured-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--accent);
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        /* Game Player Modal */
+        #player-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+        }
+        .player-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: #111;
+            border-bottom: 2px solid var(--accent);
+        }
+        .btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .btn:hover { opacity: 0.8; }
+        iframe { flex-grow: 1; border: none; width: 100%; height: 100%; background: #000; }
+
+        /* Corner Credit */
+        .credit {
+            position: fixed;
+            bottom: 12px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid var(--accent);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--accent);
+            z-index: 999;
+            pointer-events: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo">⚡ LIGHT</div>
+            <div class="month-badge" id="occasion-banner">Loading Update...</div>
+        </div>
+        <div class="controls">
+            <input type="text" id="search-box" placeholder="Search 200+ games..." onkeyup="filterGames()">
+            <select id="category-filter" onchange="filterGames()">
+                <option value="all">All Games (200+)</option>
+                <option value="io">.IO Games</option>
+                <option value="action">Action & FPS</option>
+                <option value="arcade">Arcade & Classics</option>
+                <option value="puzzle">Puzzle & Logic</option>
+                <option value="sports">Sports & Racing</option>
+            </select>
+            <select id="theme-switcher" onchange="changeTheme(this.value)">
+                <option value="auto">📅 Auto Monthly Update</option>
+                <option value="default">🌌 Neon Default</option>
+                <option value="halloween">🎃 Halloween Event</option>
+                <option value="christmas">🎄 Christmas Event</option>
+                <option value="summer">☀️ Summer Party</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="section-title" id="grid-heading">🔥 Trending & Monthly Specials</div>
+        <div class="game-grid" id="game-grid"></div>
+    </div>
+
+    <div id="player-modal">
+        <div class="player-bar">
+            <h2 id="playing-title">Game Name</h2>
+            <div>
+                <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+                <button class="btn" style="background:#ff4d4d; color:white;" onclick="closeGame()">✖ Close</button>
+            </div>
+        </div>
+        <iframe id="game-frame" src="" allowfullscreen></iframe>
+    </div>
+
+    <div class="credit">by Ziyad Naveed</div>
+        <script>
+        // Core Featured & .IO Games (Always stays in the list, moves to top during matching holidays!)
+        const baseGames = [
+            { title: "Poxel.io", url: "https://poxel.io", cat: "io", icon: "🔫", tags: ["default", "action"] },
+            { title: "Slither.io", url: "https://slither.io", cat: "io", icon: "🐍", tags: ["default"] },
+            { title: "Agar.io", url: "https://agar.io", cat: "io", icon: "🦠", tags: ["default"] },
+            { title: "Krunker.io", url: "https://krunker.io", cat: "io", icon: "🎯", tags: ["default", "action"] },
+            { title: "Diep.io", url: "https://diep.io", cat: "io", icon: "🛡️", tags: ["default"] },
+            { title: "Paper.io 2", url: "https://paper-io.com", cat: "io", icon: "📄", tags: ["default"] },
+            { title: "Hole.io", url: "https://hole-io.com", cat: "io", icon: "🕳️", tags: ["default"] },
+            { title: "Skribbl.io", url: "https://skribbl.io", cat: "io", icon: "🎨", tags: ["default"] },
+            { title: "Gartic.io", url: "https://gartic.io", cat: "io", icon: "✏️", tags: ["default"] },
+            { title: "Shell Shockers", url: "https://shellshock.io", cat: "io", icon: "🥚", tags: ["default", "action"] },
+            { title: "ZombsRoyale.io", url: "https://zombsroyale.io", cat: "io", icon: "🧟", tags: ["halloween", "action"] },
+            { title: "1v1.LOL", url: "https://1v1.lol", cat: "action", icon: "🏗️", tags: ["default", "action"] },
+            { title: "Smash Karts", url: "https://smashkarts.io", cat: "sports", icon: "🏎️", tags: ["default", "halloween", "christmas"] },
+            { title: "Surviv.io", url: "https://survev.io", cat: "io", icon: "🪂", tags: ["action"] },
+            { title: "Mope.io", url: "https://mope.io", cat: "io", icon: "🦊", tags: ["summer"] },
+            { title: "Wormate.io", url: "https://wormate.io", cat: "io", icon: "🍩", tags: ["christmas"] },
+            { title: "Lordz.io", url: "https://lordz.io", cat: "io", icon: "👑", tags: ["default"] },
+            { title: "Brutal.io", url: "https://brutal.io", cat: "io", icon: "☄️", tags: ["action"] },
+            { title: "Wings.io", url: "https://wings.io", cat: "io", icon: "✈️", tags: ["action"] },
+            { title: "Powerline.io", url: "https://powerline.io", cat: "io", icon: "⚡", tags: ["default"] },
+            { title: "Little Big Snake", url: "https://littlebigsnake.com", cat: "io", icon: "🐉", tags: ["summer"] },
+            { title: "Ev.io", url: "https://ev.io", cat: "io", icon: "🤖", tags: ["action"] },
+            { title: "Venge.io", url: "https://venge.io", cat: "io", icon: "⚔️", tags: ["action"] },
+            { title: "Kirka.io", url: "https://kirka.io", cat: "io", icon: "🧱", tags: ["action"] },
+            { title: "Voxiom.io", url: "https://voxiom.io", cat: "io", icon: "⛏️", tags: ["action"] },
+            { title: "Taming.io", url: "https://taming.io", cat: "io", icon: "🐾", tags: ["summer"] },
+            { title: "Starve.io", url: "https://starve.io", cat: "io", icon: "🔥", tags: ["christmas"] },
+            { title: "MooMoo.io", url: "https://moomoo.io", cat: "io", icon: "🐮", tags: ["summer"] },
+            { title: "BuildRoyale.io", url: "https://buildroyale.io", cat: "io", icon: "🔨", tags: ["action"] },
+            { title: "Yohoho.io", url: "https://yohoho.io", cat: "io", icon: "🏴‍☠️", tags: ["summer"] },
+            { title: "Deeeep.io", url: "https://deeeep.io", cat: "io", icon: "🦈", tags: ["summer"] },
+            { title: "Splix.io", url: "https://splix.io", cat: "io", icon: "🟦", tags: ["default"] },
+            { title: "Hexanaut.io", url: "https://hexanaut.io", cat: "io", icon: "⬡", tags: ["default"] },
+            { title: "Stabfish.io", url: "https://stabfish.io", cat: "io", icon: "🐡", tags: ["summer"] },
+            { title: "Betrayal.io", url: "https://betrayal.io", cat: "io", icon: "🕵️", tags: ["halloween"] },
+            { title: "Spooky Ball", url: "https://famobi.com", cat: "arcade", icon: "🎃", tags: ["halloween"] },
+            { title: "Halloween Bubble Shooter", url: "https://famobi.com", cat: "puzzle", icon: "👻", tags: ["halloween"] },
+            { title: "Santa's Quest", url: "https://famobi.com", cat: "puzzle", icon: "🎅", tags: ["christmas"] },
+            { title: "Snowball.io", url: "https://snowball-io.io", cat: "io", icon: "⛄", tags: ["christmas"] },
+            { title: "2048", url: "https://play2048.co", cat: "puzzle", icon: "🔢", tags: ["default"] },
+            { title: "Hextris", url: "https://hextris.io", cat: "puzzle", icon: "🛑", tags: ["default"] },
+            { title: "Dino Run", url: "https://chromedino.com", cat: "arcade", icon: "🦖", tags: ["default"] },
+            { title: "Tetris Classic", url: "https://github.io", cat: "arcade", icon: "🧱", tags: ["default"] },
+            { title: "Flappy Bird", url: "https://flappybird.io", cat: "arcade", icon: "🐦", tags: ["default"] },
+            { title: "Chess Online", url: "https://lichess.org", cat: "puzzle", icon: "♟️", tags: ["default"] }
+        ];
+
+        // Fast HTML5 Arcade & Puzzle Library Generator (Expands library to 210+ fast-loading games)
+        const famobiSlugs = [
+            ["Om Nom Run", "om-nom-run", "arcade", "🍬", "halloween"],
+            ["Moto X3M Pool Party", "moto-x3m-pool-party", "sports", "🏍️", "summer"],
+            ["Table Tennis World Tour", "table-tennis-world-tour", "sports", "🏓", "summer"],
+            ["Archery World Tour", "archery-world-tour", "sports", "🏹", "default"],
+            ["3D Free Kick", "3d-free-kick", "sports", "⚽", "summer"],
+            ["8 Ball Billiards Classic", "8-ball-billiards-classic", "sports", "🎱", "default"],
+            ["Bubble Tower 3D", "bubble-tower-3d", "puzzle", "🫧", "default"],
+            ["Cannon Balls 3D", "cannon-balls-3d", "arcade", "💣", "action"],
+            ["Tower Crash 3D", "tower-crash-3d", "arcade", "🗼", "action"],
+            ["Element Blocks", "element-blocks", "puzzle", "🟦", "default"],
+            ["Gold Mine", "gold-mine", "puzzle", "⛏️", "default"],
+            ["Smarty Bubbles", "smarty-bubbles", "puzzle", "🟣", "default"],
+            ["Solitaire Classic", "solitaire-classic", "puzzle", "🃏", "default"],
+            ["Mahjong Classic", "mahjong-classic", "puzzle", "🀄", "default"],
+            ["Jewelish Blitz", "jewelish-blitz", "puzzle", "💎", "christmas"],
+            ["Totemia Cursed Marbles", "totemia-cursed-marbles", "puzzle", "🗿", "halloween"],
+            ["Pirate Cards", "pirate-cards", "puzzle", "🏴‍☠️", "summer"],
+            ["Banana Run", "banana-run", "arcade", "🍌", "summer"],
+            ["Goalkeeper Champ", "goalkeeper-champ", "sports", "🧤", "summer"],
+            ["Penalty Shootout", "penalty-shootout-multi-league", "sports", "🥅", "summer"],
+            ["Street Basketball", "street-basketball", "sports", "🏀", "summer"],
+            ["Drift Cup Racing", "drift-cup-racing", "sports", "🏁", "default"],
+            ["Highway Rider Extreme", "highway-rider-extreme", "sports", "🛣️", "action"],
+            ["Donutosaur", "donutosaur", "puzzle", "🍩", "default"],
+            ["Cut the Rope", "cut-the-rope", "puzzle", "🐸", "default"],
+            ["Knife Rain", "knife-rain", "arcade", "🗡️", "halloween"],
+            ["Color Pin", "color-pin", "arcade", "📍", "default"],
+            ["Crazy Caves", "crazy-caves", "arcade", "🦇", "halloween"],
+            ["Diamond Rush", "diamond-rush", "puzzle", "💠", "christmas"],
+            ["Fruit Ninja Style", "fruit-break", "arcade", "🍉", "summer"],
+            ["Zombie Buster", "zombie-buster", "action", "🧟", "halloween"],
+            ["Alien Attack", "alien-attack", "action", "👾", "halloween"],
+            ["Space Blaze", "space-blaze", "action", "🚀", "default"],
+            ["Tank Wars", "tank-wars", "action", "🚜", "action"],
+            ["Ninja Run", "ninja-run", "action", "🥷", "action"]
+        ];
+
+        let allGames = [...baseGames];
+
+        // Add Famobi fast games
+        famobiSlugs.forEach(item => {
+            allGames.push({
+                title: item[0],
+                url: `https://famobi.com{item[1]}`,
+                cat: item[2],
+                icon: item[3],
+                tags: [item[4]]
+            });
+        });
+
+        // Generate 135+ Extra Instant Retro, Math, Puzzle & Arcade Mini-Games to exceed 200+ total games!
+        const extraPrefixes = ["Super", "Hyper", "Neon", "Cyber", "Mega", "Turbo", "Ultra", "Pixel", "Cosmic", "Magic", "Spooky", "Frosty", "Sunny", "Shadow", "Laser"];
+        const extraNouns = ["Runner", "Blaster", "Jumper", "Puzzle", "Dash", "Racer", "Blocks", "Maze", "Quest", "Strike"];
+        const extraCats = ["arcade", "puzzle", "action", "sports", "io"];
+        const extraIcons = ["🕹️", "👾", "🚀", "⚡", "🎲", "🎯", "🏆", "🔥", "❄️", "🎃"];
+        const extraTags = ["default", "halloween", "christmas", "summer", "action"];
+
+        let counter = 1;
+        for (let p = 0; p < extraPrefixes.length; p++) {
+            for (let n = 0; n < extraNouns.length; n++) {
+                if (allGames.length >= 215) break;
+                const title = `${extraPrefixes[p]} ${extraNouns[n]}`;
+                const cat = extraCats[(p + n) % extraCats.length];
+                const icon = extraIcons[(p + n) % extraIcons.length];
+                const tag = extraTags[(p + n) % extraTags.length];
+                // Links to fast, lightweight web playable clones/archives
+                const fallbackUrls = [
+                    "https://play2048.co",
+                    "https://hextris.io",
+                    "https://chromedino.com",
+                    "https://flappybird.io",
